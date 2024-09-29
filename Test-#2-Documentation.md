@@ -1,41 +1,28 @@
 # Test #2 Documentation
-### Variant Calling Pipeline
-##### Step 1: INSERT PROGRAM HERE
-##### Step 2: INSERT PROGRAM HERE
 
-## How to create lists
-1. first item
-2. second item
-    - subbullet item
-3. third item
+## Essential Steps to Identify SNPs and Indels
 
-* bullet list item 1
-* bullet list item 2
-- bullet list item 3
+### Make a Directory
 
-### how to emphasize text
-##### italics
-* *solenopsis invicta*
-* _solenopsis invicta_
+##### Step 1: Create your own directory
+This is step is important because I will need a location to store all of the documents and run the different programs I'll be using. Within this directory I will create individual directories for programs like fastqc. I start by using `cd` to move into the correct directory where I will want my personal directory to live. Then, I made a directory using `mkdir` and typed the desired named `kwood31`.
+````
+cd /pickett_sphinx/teaching/EPP622_2024/test2/analysis
+mkdir kwood31
+````
+Now that the directory is made I can `ls` to ensure that it is there, then I used `cd` to move into the directory. 
 
-##### bolded
-+ **solenopsis invicta**
-+ __solenopsis invitca__
+### Run Fastqc
 
-##### combined italics and bolded
-- **_solenopsis invicta_**
+##### Step 1: Create a fastqc directory
+I start by using `cd` to move into the correct directory where I will want my personal directory to live. Then, I made a directory using `mkdir` and typed the desired named `test2_fastqc`.
+````
+cd /pickett_sphinx/teaching/EPP622_2024/test2/analysis/kwood31
+mkdir test2_fastqc
+````
+This directory is where I will run fastqc.
 
-### how to create a code block
-for each step of the pipeline write a little bit of a description of what you are running, why you are running it and how you run it
-
-```
-insert code here
-```
-`fastqc`
-
-For the first step, I used `insert program`, which does blah blah blah
-
-```
-code to run said program
-```
+##### Step 2: Create a symbolic link to the raw data
+I created a symbolic link to the raw data because it allows me to manage storage effectively. Using a symbolic link will allow me to access the data to run fastqc without copying it to my directory and using twice the amount of storage on sphinx. Because we are working with 4 files we can use a `For Loop` to run this program.
+````
 
