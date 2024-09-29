@@ -23,6 +23,25 @@ mkdir test2_fastqc
 This directory is where I will run fastqc.
 
 ##### Step 2: Create a symbolic link to the raw data
-I created a symbolic link to the raw data because it allows me to manage storage effectively. Using a symbolic link will allow me to access the data to run fastqc without copying it to my directory and using twice the amount of storage on sphinx. Because we are working with 4 files we can use a `For Loop` to run this program.
+I created a symbolic link to the raw data because it allows me to manage storage effectively. Using a symbolic link will allow me to access the data to run fastqc without copying it to my directory and using twice the amount of storage on sphinx. I used a wild card to include all the files ending in .fastq.
+````
+ln -s ../../../raw_data/*.fastq .
+````
+I used `ls -l` to ensure that the files were linked, and they were!
+
+##### Step 3: Load fastqc
+In order to used fastqc, I need to load it first.
+````
+spack load fastqc
 ````
 
+##### Step 4: Run fastqx
+I ran all four of the files at the same time by typing fastqc followed by the file names. This will give me the report in html and zip files which I can later download to view.
+````
+fastqc SRR6922141_1.fastq SRR6922185_1.fastq SRR6922187_1.fastq SRR6922236_1.fastq
+````
+##### Step 4: Download the files
+I need to download the results from the fastqc in order to view them.
+````
+fastqc SRR6922141_1.fastq SRR6922185_1.fastq SRR6922187_1.fastq SRR6922236_1.fastq
+````
