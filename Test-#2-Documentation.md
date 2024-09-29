@@ -35,14 +35,18 @@ In order to used fastqc, I need to load it first.
 spack load fastqc
 ````
 
-##### Step 4: Run fastqx
-I ran all four of the files at the same time by typing fastqc followed by the file names. This will give me the report in html and zip files which I can later download to view.
+##### Step 4: Run fastqc
+I ran all four of the files at the same time by typing fastqc followed by the file names. This will give me the report in html and zip files which I can later download to view. I am running a fastqc to check the quality of the sequence data, to ensure I can confidently continue working with this data in future steps.
 ````
 fastqc SRR6922141_1.fastq SRR6922185_1.fastq SRR6922187_1.fastq SRR6922236_1.fastq
 ````
-##### Step 4: Download the files
-I need to download the results from the fastqc in order to view them.
+This command created .zip and .html files for the fastqc reports.
+
+##### Step 6: Download files
+Finally, I can download the html report by using an `scp` to securely copy all the `*fastqc.html` to my local drive. In order to use this command, I opened a new terminal and can see I'm just in my home directory `katie@katielinux`.
 ````
-fastqc SRR6922141_1.fastq SRR6922185_1.fastq SRR6922187_1.fastq SRR6922236_1.fastq
+scp kwood31@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysis/kwood31/test2_fastqc/\*html .
 ````
- scp kwood31@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysis/kwood31/test2_fastqc/\*html .
+This command created downloaded all the .html files from the `test2_fastqc` directory. Once they were downloaded I could open them in my web browser to view the fastqc report. 
+Ex.) [file:///home/katie/SRR6922141_1_fastqc.html](file:///home/katie/SRR6922141_1_fastqc.html)
+
