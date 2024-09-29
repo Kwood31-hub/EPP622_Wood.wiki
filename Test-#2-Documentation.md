@@ -49,4 +49,5 @@ scp kwood31@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysi
 ````
 This command created downloaded all the .html files from the `test2_fastqc` directory. Once they were downloaded I could open them in my web browser to view the fastqc report. 
 Ex.) [file:///home/katie/SRR6922141_1_fastqc.html](file:///home/katie/SRR6922141_1_fastqc.html)
+![Screenshot from 2024-09-29 16-49-20](https://github.com/user-attachments/assets/92bd850f-0072-4761-a1a3-abec00e15844)
 
