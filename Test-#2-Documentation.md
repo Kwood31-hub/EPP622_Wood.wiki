@@ -45,3 +45,4 @@ I need to download the results from the fastqc in order to view them.
 ````
 fastqc SRR6922141_1.fastq SRR6922185_1.fastq SRR6922187_1.fastq SRR6922236_1.fastq
 ````
+ scp kwood31@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysis/kwood31/test2_fastqc/\*html .
