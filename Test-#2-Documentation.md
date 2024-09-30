@@ -47,7 +47,129 @@ Finally, I can download the html report by using an `scp` to securely copy all t
 ````
 scp kwood31@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysis/kwood31/test2_fastqc/\*html .
 ````
-This command created downloaded all the .html files from the `test2_fastqc` directory. Once they were downloaded I could open them in my web browser to view the fastqc report. 
+This command downloaded all the .html files from the `test2_fastqc` directory. Once they were downloaded I could open them in my web browser to view the fastqc report. 
 Ex.) [file:///home/katie/SRR6922141_1_fastqc.html](file:///home/katie/SRR6922141_1_fastqc.html)
 ![Screenshot from 2024-09-29 16-49-20](https://github.com/user-attachments/assets/92bd850f-0072-4761-a1a3-abec00e15844)
 
+### Run Skewer to Trim
+
+##### Step 1: Create a new directory for for trimming
+This is step is important because I will need a location to store trimmed data. Data management is important in ensuring accuracy and reducing room for error. I made a directory using `mkdir` and typed the desired named `test2_skewer`.
+````
+cd /pickett_sphinx/teaching/EPP622_2024/test2/analysis/kwood31/
+mkdir test2_skewer
+````
+Now that the directory is made I can `ls` to ensure that it is there, then I used `cd` to move into the directory. This is where I will keep the trimmed files.
+
+##### Step 2: Create a symbolic link to the raw data
+I created a symbolic link to the raw data because it allows me to manage storage effectively. Using a symbolic link will allow me to access the data to run fastqc without copying it to my directory and using twice the amount of storage on sphinx. I used a wild card to include all the files ending in .fastq.
+````
+ln -s ../../../raw_data/*.fastq .
+````
+I used `ls -l` to ensure that the files were linked, and they were!
+
+##### Step 3: Use a For Loop to run Skewer
+I used skewer because it is a quick and accurate tool to use for trimming reads. I want to run skewer on all 4 files in the most efficient way possible, so I chose to use a for loop.
+````
+for file in /pickett_sphinx/teaching/EPP622_2024/test2/analysis/kwood31/test2_skewer/*fastq
+> do
+> basename=$(basename "$file" .fastq)
+> echo $basename
+> /sphinx_local/software/skewer/skewer \
+> -t 2 \
+> -l 95 \
+> -Q 30 \
+> -x AGATCGGAAGAGCGGTTCAGCAGGAATGCCGAGACCGATCTCGTATGCCGTCTTCTGCTTG \
+> $file -o $basename
+> done
+````
+Break down of the command:
+- `-t`the number of threads used
+- `-l` minimum sequence length I want to keep
+- `-Q` Phred score which is the minimum mean quality score across the entire read
+- `-x`universal adapter sequence
+
+
+##### Step 4: Run fastqc on trimmed files
+I am running fastqc on the trimmed files to check how the reads have changes, how the quality has changed, and if there's anything else that has happened with the data compared to before I trimmed. *Please Note: if you have logged out of the terminal since completing the previous fastqc you will need to spack load fastqc before complete this step. Please see `Step 3` of `Run fastqc`
+````
+fastqc SRR6922141_1-trimmed.fastq SRR6922185_1-trimmed.fastq SRR6922187_1-trimmed.fastq SRR6922236_1-trimmed.fastq
+````
+##### Step 5: Download report
+Now that I have run fastqc on the trimmed sequences, I want to review the report. I'll use scp to securely copy the data directly to my computer. *Please Note: You will need to open a new terminal prior to completing this step.
+````
+ scp kwood31@sphinx.ag.utk.edu:/pickett_sphinx/teaching/EPP622_2024/test2/analysis/kwood31/test2_skewer/\*html .
+````
+This command downloaded all the .html files from the `test2_skewer` directory. Once they were downloaded I could open them in my web browser to view the fastqc report.
+
+### Read Mapping
+
+##### Step 1: Create a new directory for for trimming
+This is step is important because I will need a location to store the data we'll be working on. Data management is important in ensuring accuracy and reducing room for error. I made a directory using `mkdir` and typed the desired named `test2_bwa`.
+````
+cd /pickett_sphinx/teaching/EPP622_2024/test2/analysis/kwood31/
+mkdir test2_bwa
+````
+Now that the directory is made I can `ls` to ensure that it is there, then I used `cd` to move into the directory. 
+
+##### Step 2: Create a new directory for for trimming
+This is step is important because I will need a location to store the index data. Data management is important in ensuring accuracy and reducing room for error. I made a directory using `mkdir` and typed the desired named `solenopsis_genome_index`.
+````
+cd /pickett_sphinx/teaching/EPP622_2024/test2/analysis/kwood31/
+mkdir solenopsis_genome_index
+````
+Now that the directory is made I can `ls` to ensure that it is there, then I used `cd` to move into the directory. 
+
+##### Step 3: Create a symbolic link to the raw data
+I created a symbolic link to the indexed data because the indexed genome for Solenopsis invicta was already created in a different director.
+````
+ln -s ../../../../../raw_data/genome/solenopsis_invicta_genome.fa.gz* .
+````
+I used `ls -l` to ensure that the files were linked properly, and they were!
+
+##### Step 4: Create a symbolic link to your trimmed fastq files
+I symbolically linked the trimmed fastq files, so I could map them. I wanted to have them in the test2_skewer directory, so I used `cd ../` to move back one directory. I want to keep the indexed data and the trimmed fastq files separate to eliminate confusion.
+````
+cd ../
+ln -s ../test2_skewer/*trimmed.fastq .
+````
+I used ls -l to ensure that the files were linked properly.
+
+##### Step 5: Load tools (bwa and samtools) 
+I loaded bwa and samtools using spack, so I could use them in the next step.
+````
+spack load bwa
+spack load samtools@1.15.1
+````
+##### Step 6: Create a for loop in nano
+I created a for loop using nano to map my 4 reads to the indexed reference genome. The 4 loop will run each fastq file and map it to the reference genome, so I don't have to run each individually. I also trimmed the `-trimmed.fastq` using `sed` from the file name to make the filename easier to read quickly.
+````
+for file in *fastq
+do
+
+basename=$(echo "$file" | sed 's/-trimmed.fastq//')
+
+echo $basename
+
+bwa mem -t 10 \                       
+solenopsis_genome_index/solenopsis_invicta_genome.fa.gz \
+$file \
+| samtools sort -@ 10 -m 4G \
+-o $basename.sorted.bam  
+
+done
+````
+Note, I used more threads because there was no one using the server while I was running this command. 
+
+##### Step 7: Run flagstat
+I ran `samtools flagstat` to extract the statistics from the sorted.bam files I just created using bwa. I used a for loop to complete the command on each of the .bam files.
+````
+for file in *.bam
+> do
+> samtools flagstat $file > $file.stats
+> done
+
+##### Step 8: Calculate % of reads mapped
+I used spack load to load the bc calculator tool, so I can calculate the total number of mapped reads vs the total number of reads.
+````
+spack load bc%gcc@8.4.1
