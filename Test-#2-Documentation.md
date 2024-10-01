@@ -1,4 +1,4 @@
-# Test #2 Documentation
+#### Test #2 Documentation
 
 ## Essential Steps to Identify SNPs and Indels
 
@@ -168,8 +168,19 @@ for file in *.bam
 > do
 > samtools flagstat $file > $file.stats
 > done
-
-##### Step 8: Calculate % of reads mapped
-I used spack load to load the bc calculator tool, so I can calculate the total number of mapped reads vs the total number of reads.
 ````
-spack load bc%gcc@8.4.1
+
+##### Step 8: Calculate the number of reads
+In order to read the results from the `samtools flagstat` that I just ran, I have to use `cat`.
+````
+for file in *bam.stats
+>do 
+>echo $file
+>cat $file
+> done
+````
+I scrolled through the output in the shell to find the primary and supplementary reads mapped.
+
+### Adding Read Groups
+
+##### 
