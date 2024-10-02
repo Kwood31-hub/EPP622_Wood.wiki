@@ -142,7 +142,7 @@ spack load bwa
 spack load samtools@1.15.1
 ````
 ##### Step 6: Create a for loop in nano
-I created a for loop using nano to map my 4 reads to the indexed reference genome. The 4 loop will run each fastq file and map it to the reference genome, so I don't have to run each individually. I also trimmed the `-trimmed.fastq` using `sed` from the file name to make the filename easier to read quickly.
+I created a for loop using nano to map my 4 reads to the indexed reference genome. The 4 loop will run each fastq file and map it to the reference genome, so I don't have to run each individually. I also trimmed the `-trimmed.fastq` using `sed` from the file name to make the filename easier to read quickly. Once the nano script was created, I ran it with `bash` followed by the script name.
 ````
 for file in *fastq
 do
@@ -183,4 +183,66 @@ I scrolled through the output in the shell to find the primary and supplementary
 
 ### Adding Read Groups
 
-##### 
+##### Step 1: Move into the bwa directory
+Use `cd` to move into the correct directory. We will need to be in the test2_bwa directory we made earlier because that contains the date we will need to add the read groups to.
+````
+cd pickett_sphinx/teaching/EPP622_2024/test2/analysis/kwood31/test2_bwa
+````
+
+##### Step 2: Create a nano script
+I created script in nano for the for loop I'll use to run the command on all data sets.This will allow me to create a for loop and test it prior to running it to ensure it is doing what I want to do. I used the command `AddorReplaceReadGroups` via GATK, to add the read group information to my alignments files. This will aid in using downstream tools so we can see errors or distinguish between different samples.
+````
+nano RG.sh
+````
+This command will create and open the new nano script. Once I'm in the nano script, I added the for loop below.The input is the sorted `BAM` files we made earlier, and the output is the name I want the new file to have. `RGSM` denotes the sample the inputs from, while `RGLB` is the library the sample is from. `RGPL` is the platform used to create the reads. The `sed` command will remove the ".sorted.bam" from the filenames which will help keep the filenames a manageable size.
+````
+for file in *sorted.bam 
+do
+
+basename=$(echo "$file" | sed 's/.sorted.bam//')
+
+echo $basename
+echo "/pickett_shared/software/gatk-4.2.6.1/gatk \
+        AddOrReplaceReadGroups \
+        --INPUT $file \
+        --OUTPUT ${basename}_sorted.RG.bam \
+        --RGSM $basename \
+        --RGLB $basename \
+        --RGPL ILLUMINA \
+        --RGPU $basename"
+
+done
+````
+I used the `echo` command with parenthesis around the for loop command, so it would print the command it would complete to the command line.
+
+Step 3: Test the script in the command line
+Open a new terminal and log into sphinx ensuring you cd into the test2_bwa directory. 
+````
+bash RG.sh
+````
+##### Step 3: Run the for loop on the command line
+Now that I've check the for loop is running, I can safely run it on the command line with `bash` followed by the nano scripts name. Before I do this, I need to remove the echo and the parenthesis in front of the command from the nano script. 
+````
+for file in *sorted.bam 
+do
+
+basename=$(echo "$file" | sed 's/.sorted.bam//')
+
+echo $basename
+/pickett_shared/software/gatk-4.2.6.1/gatk \
+        AddOrReplaceReadGroups \
+        --INPUT $file \
+        --OUTPUT ${basename}_sorted.RG.bam \
+        --RGSM $basename \
+        --RGLB $basename \
+        --RGPL ILLUMINA \
+        --RGPU $basename\
+
+done
+````
+Then, I saved it with `cntrl O` to overwrite the script. In another terminal (logged into sphinx and in the test2_bwa directory) I entered the `bash RG.sh`
+````
+bash RG.sh
+````
+This will just run the lines in that script for me. I saw work being done and data popping up on the shell, so I knew it was working.
+
