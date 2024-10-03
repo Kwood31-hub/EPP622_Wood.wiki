@@ -1,3 +1,6 @@
+=0.000;QD=29.77;ReadPosRankSum=0.000;SOR=1.981	GT:AD:DP:GQ:PL	0/1:5,14:19:99:573,0,168
+NC_052664.1	32673976	.	AAAT	A	300.98	.	AC=2;AF=1.00;AN=2
+
 #### Test #2 Documentation
 
 ## Essential Steps to Identify SNPs and Indels
