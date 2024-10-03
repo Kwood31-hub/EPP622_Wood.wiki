@@ -246,3 +246,74 @@ bash RG.sh
 ````
 This will just run the lines in that script for me. I saw work being done and data popping up on the shell, so I knew it was working.
 
+### Calling Variants with GATK
+
+##### Step 1: Make a directory
+I created a new directory with `mkdir` to store the files in for `GVCF` documents.
+````
+mkdir test2_gatk
+````
+Once it was created, I used cd to move into that directory.
+
+##### Step 2: create symbolic links to the data needed
+####### Step 2a:
+I created symbolic links to the read groups we created in the previous step that are stored in the test2_bwa directory, and we need to link the reference genome. I used the `ln -s`command to create the symbolic links.
+````
+ln -s $(readlink -e ../test2_bwa/*_sorted.RG.*) ./
+````
+The `readlink` allows you to relocate the symbolic link file without breaking it, as long as the other file remains in the same place. The `e` will follow the symbolic links in the path and print the absolute path of the final target, aiding in the `readlink` reduction in broken links. I used the `*` at the beginning and end to look for files that have the "_sorted.RG." in the name with anything before or after that. The `./` tells it to link it to the location that I am currently in.
+````
+ln -s /pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa.gz .
+ln -s /pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa.gz.gzi .
+ln -s /pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa.gz.fai .
+ln -s /pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.dict .
+````
+This will link the reference genome files I need for variant calling.
+
+##### Step 3: 
+I created script in nano for the for loop I'll use to run the command on all data sets. This will allow me to create a for loop and test it prior to running it to ensure it is doing what I want to do. I used the command `Haplotypecaller` in GATK, to call variants. I used `echo` with parenthesis around the command, so I could see what was going to be done in the command line.
+````
+For file in *.bam
+
+do
+
+basename=$(echo "$file" | sed 's/_sorted.RG.bam//')
+
+echo $basename
+echo "/pickett_shared/software/gatk-4.2.6.1/gatk \
+        --java-options "-Xmx4G" \
+        HaplotypeCaller \
+        -R solenopsis_invicta_genome.fa.gz \
+        -I $file \
+        -O ${basename}_NC_052664.1.vcf \
+        -bamout ${basename}_sorted_NC_052664.1.RG.realigned.bam \
+        -L NC_052664.1"
+done
+````
+This command line did show each of the programs I needed being processed, and it it the `sed` command was removing the unneccessary `_sorted.RG.bam` from the new file names.
+
+##### Step 4: Run the for loop
+Now that I feel confident the for loop will work, I'm going to run it by using the`bash` command followed by the script name. First, I need to go back into the `nano` script and remove the echo and parenthesis.
+````
+For file in *.bam
+
+do
+
+basename=$(echo "$file" | sed 's/_sorted.RG.bam//')
+
+echo $basename
+/pickett_shared/software/gatk-4.2.6.1/gatk \
+        --java-options "-Xmx4G" \
+        HaplotypeCaller \
+        -R solenopsis_invicta_genome.fa.gz \
+        -I $file \
+        -O ${basename}_NC_052664.1.vcf \
+        -bamout ${basename}_sorted_NC_052664.1.RG.realigned.bam \
+        -L NC_052664.1
+done
+````
+I used control `O` to write it out, and then exited to the command line. Then, ran the script.
+````
+bash gatk.sh
+````
+
