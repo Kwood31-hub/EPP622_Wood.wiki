@@ -246,6 +246,14 @@ bash RG.sh
 ````
 This will just run the lines in that script for me. I saw work being done and data popping up on the shell, so I knew it was working.
 
+##### Create an index using samtools
+Now that I have the sorted BAM read groups, I need to create an index in preparation for the next step with `samtools index`
+````
+spack load samtools@1.15.1
+samtools index *_sorted.RG.bam
+````
+This gave me files ending in .bai that I will use for the next step.
+
 ### Calling Variants with GATK
 
 ##### Step 1: Make a directory
@@ -316,4 +324,127 @@ I used control `O` to write it out, and then exited to the command line. Then, r
 ````
 bash gatk.sh
 ````
+The script ran and it produced four additional files per sample including `vcf` files which I'll need for the next step.
 
+##### Optional Step 5: Check the first couple of lines in the .vcf file
+I wanted to make sure the last step worked properly, and after not getting any errors I felt pretty good about it. However, before moving onto the next step I just wanted to make there was data in the file. So I used `grep -v` to return data from the file.
+````
+grep -v '^##' SRR6922141_1_NC_052664.1.vcf | head -n 3
+````
+Sure enough, it worked and there was data in the file.
+
+##### Step 5: Create a Genomic VCF file
+To look at every site, I am going to make a GVCF using `haplotypecaller`. I wrote this for loop with a nano script just like I did the last time, then ran it with `bash GVCF.sh`. To shorten the name I used `sed` to remove the "_sorted.RG.bam" and for the output I added the ".g.vcf" to help me identify the files easier.
+````
+for file in *.bam
+
+do
+
+basename=$(echo "$file" | sed 's/_sorted.RG.bam//')
+
+echo $basename
+/pickett_shared/software/gatk-4.2.6.1/gatk \
+        --java-options "-Xmx4G" \
+        HaplotypeCaller \
+        -R solenopsis_invicta_genome.fa.gz \
+        -I $file \
+        -O ${basename}.g.vcf \
+        -ERC GVCF
+
+done
+````
+
+##### Step 6: Read the SNPs and Indels with bcftools
+Now that I have the VCF file, I can read the SNPS and Indels using `bcftools view -v snps` and `bcftools view -v indels`. This command will filter the data to show only the SNPs or Indels depending on what comes after the command.
+First make sure `bcftools are loaded with `spack load bcftools`
+````
+bcftools view -v snps SRR6922141_1_NC_052664.1.vcf |grep -v "^#"|wc -l
+bcftools view -v snps SRR6922185_1_NC_052664.1.vcf |grep -v "^#"|wc -l
+bcftools view -v snps SRR6922187_1_NC_052664.1.vcf |grep -v "^#"|wc -l
+bcftools view -v snps SRR6922236_1_NC_052664.1.vcf |grep -v "^#"|wc -l
+````
+This command gave me the number of SNPs for each sample. I piped `|` the `grep -v "^#"` removed the header lines, so they weren't counted. I piped `|` `wc -l` to count the number of lines which should correspond with the number of SNPs. 
+````
+bcftools view -v indels SRR6922141_1_NC_052664.1.vcf |grep -v "^#"|wc -l
+bcftools view -v indels SRR6922185_1_NC_052664.1.vcf |grep -v "^#"|wc -l
+bcftools view -v indels SRR6922187_1_NC_052664.1.vcf |grep -v "^#"|wc -l
+bcftools view -v indels SRR6922236_1_NC_052664.1.vcf |grep -v "^#"|wc -l
+````
+This command gave me the number of Indels for each sample. 
+### Variant Calling with GVCFs
+
+##### Note: To prepare for this I created another directory for just the GVCFs, so I could create the symbolic link.
+````
+mkdir GVCFs
+cp *.g.vcf /pickett_sphinx/teaching/EPP622_2024/test2/analysis/kwood31/GVCFs
+````
+
+##### Step 1: Create a new directory
+I created a new directory to store my combined GVCF files using `mkdir`.
+````
+mkdir test2_gatk_combined
+````
+
+##### Step 2: Create Symbolic links
+I need to link the data to the new directory, so I can combine them using GATK.
+````
+ln -s $(readlink -e ../test2_gatk/solenopsis_invicta_genome.*) .
+````
+This created a symbolic link to the reference genome from.
+````
+ln -s /pickett_sphinx/teaching/EPP622_2024/test2/analysis/kwood31/GVCFs/*.g.vcf .
+````
+This linked the GVCF files I copied to the GVCFs directory.
+
+##### Step 3: Combine the GVCF files
+I combined the GVCF files using the Sample List method and the `CombineGVCFs` command. 
+````
+/pickett_shared/software/gatk-4.2.6.1/gatk \
+	CombineGVCFs \
+	-R solenopsis_invicta_genome.fa.gz \
+	--variant sample.list \
+	-O solenopsis_combined.g.vcf
+````
+##### Step 4: Genotype the GVCFs
+Now that I have combined the GVCFs into one file, I can use `GATK GenotypeGVCFs` to 
+````
+/pickett_shared/software/gatk-4.2.6.1/gatk \
+	GenotypeGVCFs \
+	-R solenopsis_invicta_genome.fa.gz  \
+	-V solenopsis_combined.g.vcf \
+	-O solenopsis_combined.vcf
+````
+
+##### Step 5: Use bcftools to view SNPs
+Now that I have combined the GVCFs, I can look at the SNPs using `bcftools`.
+````
+spack load bcftools
+````
+This command will load `bcftools`, so I can use it to create a summary stats file for the solenopsis_combined.vcf file.
+````
+bcftools stats solenopsis_combined.vcf > solenopsis_combined.vcf.stats.txt
+````
+Now that I have the stats file, I can view it with the command `less`.
+````
+less solenopsis_combined.vcf.stats.txt
+````
+
+### Filter using FATK VariantFiltration
+I need to filter the data because some of the SNPs we saw in the 'solenopsis_combined.vcf.stats.txt' file could be inaccurate. Filtering allows us to mark the places we think might not be real. 
+
+#####Step 1: Create a new directory
+I need a directory for the filtered files.
+````
+mkdir test2_filter
+cd test2_filter
+````
+
+##### Step 2: Create Symbolic links
+I symbolically linked using `ln -s` so I could access the data I needed to filter.
+````
+ln -s $(readlink -e ../test2_gatk_combine/solenopsis_invicta_genome*) .
+ln -s $(readlink -e ../test2_gatk_combine/solenopsis_combined.vcf*) .
+````
+I used `ls` to check that they were there, and they were!
+
+##### Step 3: 
