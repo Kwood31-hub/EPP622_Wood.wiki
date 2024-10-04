@@ -1,5 +1,12 @@
-=0.000;QD=29.77;ReadPosRankSum=0.000;SOR=1.981	GT:AD:DP:GQ:PL	0/1:5,14:19:99:573,0,168
-NC_052664.1	32673976	.	AAAT	A	300.98	.	AC=2;AF=1.00;AN=2
+
+![Screenshot from 2024-10-03 19-59-22](https://github.com/user-attachments/assets/ea944b46-bf6b-4c7f-9192-dc508ff1a918)
+
+BaseQRankSum=-0.357;DP=30;ExcessHet=0.0000;FS=0.000;MLEAC=2;MLEAF=1.00;MQ=60.00;MQRankSum=0.000;QD=30.43;ReadPosRankSum=0.000;SOR=5.421	GT:AD:DP:GQ:PL	1/1:1,29:30:51:1092,51,0
+NC_052664.1	32519706	.	T	C	336.05	.	AC=2;AF=1.00;AN=2;
+![Screenshot from 2024-10-03 20-01-48](https://github.com/user-attachments/assets/94d917a6-ce91-4aed-9e47-fb077251b250)
+
+BaseQRankSum=-0.478;DP=19;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.500;MQ=60.00;MQRankSum=0.000;QD=29.77;ReadPosRankSum=0.000;SOR=1.981	GT:AD:DP:GQ:PL	0/1:5,14:19:99:573,0,168
+NC_052664.1	32673976	.	AAAT	A	300.98	.	AC=2;AF=1.00;AN=2;
 
 #### Test #2 Documentation
 
