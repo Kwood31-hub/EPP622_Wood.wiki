@@ -1,13 +1,4 @@
 
-![Screenshot from 2024-10-03 19-59-22](https://github.com/user-attachments/assets/ea944b46-bf6b-4c7f-9192-dc508ff1a918)
-
-BaseQRankSum=-0.357;DP=30;ExcessHet=0.0000;FS=0.000;MLEAC=2;MLEAF=1.00;MQ=60.00;MQRankSum=0.000;QD=30.43;ReadPosRankSum=0.000;SOR=5.421	GT:AD:DP:GQ:PL	1/1:1,29:30:51:1092,51,0
-NC_052664.1	32519706	.	T	C	336.05	.	AC=2;AF=1.00;AN=2;
-![Screenshot from 2024-10-03 20-01-48](https://github.com/user-attachments/assets/94d917a6-ce91-4aed-9e47-fb077251b250)
-
-BaseQRankSum=-0.478;DP=19;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.500;MQ=60.00;MQRankSum=0.000;QD=29.77;ReadPosRankSum=0.000;SOR=1.981	GT:AD:DP:GQ:PL	0/1:5,14:19:99:573,0,168
-NC_052664.1	32673976	.	AAAT	A	300.98	.	AC=2;AF=1.00;AN=2;
-
 #### Test #2 Documentation
 
 ## Essential Steps to Identify SNPs and Indels
@@ -151,6 +142,8 @@ I loaded bwa and samtools using spack, so I could use them in the next step.
 spack load bwa
 spack load samtools@1.15.1
 ````
+Always try to load the most recent version of samtools.
+
 ##### Step 6: Create a for loop in nano
 I created a for loop using nano to map my 4 reads to the indexed reference genome. The 4 loop will run each fastq file and map it to the reference genome, so I don't have to run each individually. I also trimmed the `-trimmed.fastq` using `sed` from the file name to make the filename easier to read quickly. Once the nano script was created, I ran it with `bash` followed by the script name.
 ````
@@ -288,7 +281,7 @@ ln -s /pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_ge
 ````
 This will link the reference genome files I need for variant calling.
 
-##### Step 3: 
+##### Step 3: Create nano script
 I created script in nano for the for loop I'll use to run the command on all data sets. This will allow me to create a for loop and test it prior to running it to ensure it is doing what I want to do. I used the command `Haplotypecaller` in GATK, to call variants. I used `echo` with parenthesis around the command, so I could see what was going to be done in the command line.
 ````
 For file in *.bam
@@ -381,6 +374,7 @@ bcftools view -v indels SRR6922187_1_NC_052664.1.vcf |grep -v "^#"|wc -l
 bcftools view -v indels SRR6922236_1_NC_052664.1.vcf |grep -v "^#"|wc -l
 ````
 This command gave me the number of Indels for each sample. 
+
 ### Variant Calling with GVCFs
 
 ##### Note: To prepare for this I created another directory for just the GVCFs, so I could create the symbolic link.
@@ -438,23 +432,21 @@ Now that I have the stats file, I can view it with the command `less`.
 ````
 less solenopsis_combined.vcf.stats.txt
 ````
+### Visualize SNPs and Indels with IGV
 
-### Filter using FATK VariantFiltration
-I need to filter the data because some of the SNPs we saw in the 'solenopsis_combined.vcf.stats.txt' file could be inaccurate. Filtering allows us to mark the places we think might not be real. 
+##### Step 1: Open a new terminal
+I opened a new terminal and opened a new file called `test2_files` by using `cd` followed by the file name.
+Please Note: You may need to create a new file on your computer's file system.
 
-#####Step 1: Create a new directory
-I need a directory for the filtered files.
+##### Step 2: Link reference data
+I symbolically linked using `ln -s` like I have done previously to link to the reference genome, so I could upload it to IGV.
 ````
-mkdir test2_filter
-cd test2_filter
+ln -s /pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa .
+ln -s /pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa.fai .
+````
+The `.` told my computer to save it to my current location.
+
+##### Step 3: Download files
+I downloaded files securely using `scp`, so I could use them on IGV. I have to download them to my computer because I can't upload them from sphinx.
 ````
 
-##### Step 2: Create Symbolic links
-I symbolically linked using `ln -s` so I could access the data I needed to filter.
-````
-ln -s $(readlink -e ../test2_gatk_combined/solenopsis_invicta_genome*) .
-ln -s $(readlink -e ../test2_gatk_combined/solenopsis_combined.vcf*) .
-````
-I used `ls` to check that they were there, and they were!
-
-##### Step 3: Run the Basic filter
