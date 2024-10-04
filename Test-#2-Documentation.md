@@ -449,4 +449,21 @@ The `.` told my computer to save it to my current location.
 ##### Step 3: Download files
 I downloaded files securely using `scp`, so I could use them on IGV. I have to download them to my computer because I can't upload them from sphinx.
 ````
+scp kwood31@sphinx.ag.utk.edu://pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa .
+scp kwood31@sphinx.ag.utk.edu://pickett_sphinx/teaching/EPP622_2024/raw_data/genome/solenopsis_invicta_genome.fa.fai .
+scp kwood31@sphinx.ag.utk.edu://pickett_sphinx/teaching/EPP622_2024/test2/analysis/kwood31/test2_gatk/*_sorted.RG.bam.bai .
+scp kwood31@sphinx.ag.utk.edu://pickett_sphinx/teaching/EPP622_2024/test2/analysis/kwood31/test2_gatk/*RG.realigned.bai .
+scp kwood31@sphinx.ag.utk.edu://pickett_sphinx/teaching/EPP622_2024/test2/analysis/kwood31/test2_gatk/*RG.realigned.bam .
+scp kwood31@sphinx.ag.utk.edu://pickett_sphinx/teaching/EPP622_2024/test2/analysis/kwood31/test2_gatk/*NC_052664.1.vcf .
+````
 
+Step 4: Pull up IGV
+Follow this link to open [IGV Link](https://igv.org/app/).
+
+Step 5: Open documents on IGV
+Under the Genome tab upload the reference genome documents.
+
+Step 6: Open sample document
+Under Track tab, open the sample document.
+
+Now I can look at SNPs and Indels!
