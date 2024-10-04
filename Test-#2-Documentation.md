@@ -452,9 +452,9 @@ cd test2_filter
 ##### Step 2: Create Symbolic links
 I symbolically linked using `ln -s` so I could access the data I needed to filter.
 ````
-ln -s $(readlink -e ../test2_gatk_combine/solenopsis_invicta_genome*) .
-ln -s $(readlink -e ../test2_gatk_combine/solenopsis_combined.vcf*) .
+ln -s $(readlink -e ../test2_gatk_combined/solenopsis_invicta_genome*) .
+ln -s $(readlink -e ../test2_gatk_combined/solenopsis_combined.vcf*) .
 ````
 I used `ls` to check that they were there, and they were!
 
-##### Step 3: 
+##### Step 3: Run the Basic filter
