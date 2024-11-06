@@ -23,6 +23,8 @@ If minimap2 is not already installed, you'll need to install it. I already had i
 conda create -n minimap2 bioconda::minimap2
 conda activate minimap2
 ````
+- `conda create -n minimap2` creates an environemnt called `minimap2` and `bioconda::minimap2` installs `minimap2`
+- `conda activate minimap2` opens the environment I just created.
 
 ### Create a Nano Script
 I created a nano script in preparation to run the `sbatch` for read mapping.
@@ -152,7 +154,7 @@ ln -s /lustre/isaac/proj/UTK0318/dogwood_genome/raw_data/AppSpring_1.0.0_Hap1.Ch
 ### Install Sniffles
 In order to use sniffles, I had to install. I also created an environment at the same time, so I could easily use it to complete the analysis.
 ````
- conda create -n sniffles bioconda::sniffles=2
+ conda create -n sniffles bioconda::sniffles
 ````
 Once that was completed and installed, I activated the sniffles environment.
 ````
@@ -179,21 +181,41 @@ Once I was in the nano script I added the following text:
 
 eval "$(conda shell.bash hook)"
 conda activate sniffles
-# Create output directory if it doesn't exist
-mkdir -p sniffles_tmp
 
 sniffles \
 --input CherBrave_Run1.bam \
 --vcf CherBrave_Run1.gt.vcf \
---reference AppSpring_1.0.0_Hap1.Chr11.fasta \
---threads 10 \
---tmp_dir ./sniffles_tmp
+--reference AppSpring_1.0.0_Hap1.Chr11.fasta
 ````
+#### Code Break down:
+- --input is the input file.
+- --vcf is the output file that will be created.
+- --reference is the reference genome
+
+*Note: in the code I activated sniffles, but if sniffles is already activated you can remove the `conda activate sniffles` command.*
+
 ### Run Sniffles
-I used `sbatch to run sniffles to find the structural variants.
+I used `sbatch` to run sniffles to find the structural variants.
 ````
 sbatch sniffles.qsh
 ````
+It sent me an email once it was done, so I knew I could start the next part.
 
+### Install SURVIVOR
+I already had SURVIVOR installed and created an environment for it, so I didn't need to do this step. However, I used the code below to download it the first time.
+````
+Conda create -n survivor bioconda::survivor
+conda activate survivor
+````
 
-pwd: /lustre/isaac/proj/UTK0318/test3/analysis/kwood31/2_minimap2
+### Get Stats with Survivor
+I used SURVIVOR to evaluate the structural variants to calculate deletions, duplications, inversions, insertions, translocations, and unknowns.
+````
+survivor stats
+survivor stats CherBrave_Run1.gt.vcf -1 -1 -1 CherBrave_Run1.gt.vcf.stats
+````
+Once that was completed I used `cat` to read the stats file.
+````
+cat CherBrave_Run1.gt.vcf.stats
+````
+This broke down the structural variants for different blocks of base pairs.
