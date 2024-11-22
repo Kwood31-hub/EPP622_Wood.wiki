@@ -82,7 +82,7 @@ Usage: NLRtracker.sh [OPTION]...
                    Default: module/InterProScan 5.51-85.0.list
 ````
 
-
+ salloc --account=isaac-utk0301 --nodes=1 --ntasks=8 --partition=condo-gshirsek --qos=condo --time=02:00:00
 
 
 
