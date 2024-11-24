@@ -84,5 +84,7 @@ Usage: NLRtracker.sh [OPTION]...
 
  salloc --account=isaac-utk0301 --nodes=1 --ntasks=8 --partition=condo-gshirsek --qos=condo --time=02:00:00
 
-
-
+salloc --account=isaac-utk0301 --nodes=1 --ntasks=8 --partition=condo-gshirsek --qos=condo --time=02:00:00
+cd /lustre/isaac/proj/UTK0318/final_project/analysis/kwood31
+jupyter lab --no-browser --port=9512
+ssh -t isaac -NL 9512:localhost:9512 telvladi
