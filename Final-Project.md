@@ -38,27 +38,39 @@ conda install bioconda::meme
 ### Get Data
 Now that I have all of the software installed and ready to use, I can gather my data in one place.
 
-##### Create Directories
+##### Create Directories for File Management
 From the `/lustre/isaac/proj/UTK0318/final_project/analysis` directory, I made a new directory called `kwood31` to store to work in and store my files in for the final project.
 ````
 mkdir kwood31
 ````
 Now that I have my own directory to work in, I need some additional directories to store the data in. I used `cd kwood31` to move into the new directory.
 ````
-mkdir raw_daw_vitis
-mkdir analysis
+mkdir input
+mkdir output
+mkdir src
+mkdir bin
 ````
-I made two additional directories where I could store my raw data and the analysis data.
+I made four directories for proper file management for this project. The input bin will store the raw data aka the input for the 
 
-##### Link Data
-I moved into the `raw_data_vitis` directory to store the data in.
+##### Get Data
+I moved into the `input` directory because this is where I am going to store the data in.
 ````
-cd raw_data_vitis
+cd input
 ````
-Now, I can symbolically link the data I need to analyse.
+I used pwd to get my current location, to make `scp` easier.
 ````
-ln -s 
+pwd
 ````
+My current location is:
+````
+/lustre/isaac/proj/UTK0318/final_project/analysis/kwood31/input 
+````
+Next, I opened another terminal with my location being on my computer `\Users\kdsav\Downloads` and entered the `scp` command.
+````
+ scp .\VITV*.0.protein.fasta kwood31@login.isaac.tennessee.edu:/lustre/isaac/proj/UTK0318/final_project/analysis/kwood31/input
+````
+I used the wildcard `*` to ensure I downloaded all the files I wanted in one go.
+Note: Prior to using `scp` I did download all the files from [https://www.grapegenomics.com/pages/downloads.php](https://www.grapegenomics.com/pages/downloads.php).
 
 ### Create NLR Script
 Now that I have the data and the software is installed, I'm ready to use NLR-Tracker. First, I created a script in nano using the script outlined here: [https://github.com/slt666666/NLRtracker?tab=readme-ov-file](https://github.com/slt666666/NLRtracker?tab=readme-ov-file).
