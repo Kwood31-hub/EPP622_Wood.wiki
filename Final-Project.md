@@ -1,4 +1,4 @@
-## Annotation of NLR Genes in Grapevines and _Arabidopsis thaliana_
+## Annotation of NLR Genes in Grapevines
 
 ### Create a New Environment for NLRtracker
 In order to use all of the programs we need for the NLR-Tracker, we need to create an environment for them.
