@@ -134,3 +134,10 @@ This gave me the following link: `http://localhost:9512/lab?token=00ba257f8b8d6f
 ssh -NL 9512:localhost:9512 telvladi
 ````
 Once I was logged in there, I was able to enter the link in my web browser to open the Jupyter notebook.
+
+##### Running Jupyter Notebook on Command Line
+Once I was ready to run the command I created in Jupyter, I used the following command to run it.
+````
+jupyter execute NLRtracker.ipynb
+````
+I did try to open a screen to run this while I was away, but it kept getting shut off and would read as `(dead ???)` when I used `screen -ls`. So, I had to run it on the command line without opening a screen. This worked and ran the 10 sequences. 
