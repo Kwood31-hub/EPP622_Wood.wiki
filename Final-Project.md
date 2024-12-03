@@ -94,6 +94,15 @@ Next, I opened another terminal with my location being on my computer `\Users\kd
 I used the wildcard `*` to ensure I downloaded all the files I wanted in one go.
 Note: Prior to using `scp` I did download all the files from [https://www.grapegenomics.com/pages/downloads.php](https://www.grapegenomics.com/pages/downloads.php).
 
+##### Allocate Resources for NLRtracker
+Next, I needed to allocate resources to run the NLR tracker. 
+````
+ salloc --account=isaac-utk0301 --nodes=1 --ntasks=32 --partition=condo-gshirsek --qos=condo --time=5-02:00:00
+````
+I wasn't sure how long it would take to run all 10 of the samples through the pipeline, so I request the resources for 5 days and 2 hours. It took about 22 hours to run.
+
+Note: I am still in the nlr_tracker environment and I am in my project directory `/lustre/isaac/proj/UTK0318/final_project/analysis/kwood31`.
+
 ### NLRtracker
 Now that I have the data and the software is installed, I'm ready to use NLR-Tracker. First, I downloaded the Github data found here: [https://github.com/slt666666/NLRtracker?tab=readme-ov-file](https://github.com/slt666666/NLRtracker?tab=readme-ov-file). I downloaded all of this using `wget` becuase they have sample data I used to test the pipeline prior to trying it out on my actual data. 
 ````
@@ -104,15 +113,6 @@ Once that was installed, I used the sample code to test out the pipeline and wor
 ./NLRtracker -s sample_data/sample.fasta -o out_dir
 ````
 After some adjustments, it worked!
-
-##### Allocate Resources for NLRtracker
-Next, I needed to allocate resources to run the NLR tracker. 
-````
- salloc --account=isaac-utk0301 --nodes=1 --ntasks=32 --partition=condo-gshirsek --qos=condo --time=5-02:00:00
-````
-I wasn't sure how long it would take to run all 10 of the samples through the pipeline, so I request the resources for 5 days and 2 hours. It did not take nearly that long though!
-
-Note: I am still in the nlr_tracker environment and I am in my project directory `/lustre/isaac/proj/UTK0318/final_project/analysis/kwood31`.
 
 ##### Run NLRtracker
 Using the example on the NLRtracker GitHub, I created a for loop in the bin directory using Jupyter Notebook. My current location is `/lustre/isaac/proj/UTK0318/final_project/analysis/kwood31/bin`, so I used the following for loop to run the NLRtracker pipeline.
