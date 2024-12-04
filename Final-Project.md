@@ -1,5 +1,7 @@
 ## Annotation of NLR Genes in Grapevines
 
+I completed the computation for the project on Isaac within our labs condo called Telvladi. My files are located in the class directory here `/lustre/isaac/proj/UTK0318/final_project/analysis/kwood31/bin`.
+
 ### Create a New Environment for NLRtracker
 In order to use all of the programs we need for the NLR-Tracker, we need to create an environment for them.
 ````
@@ -99,7 +101,7 @@ Next, I needed to allocate resources to run the NLR tracker.
 ````
  salloc --account=isaac-utk0301 --nodes=1 --ntasks=32 --partition=condo-gshirsek --qos=condo --time=5-02:00:00
 ````
-I wasn't sure how long it would take to run all 10 of the samples through the pipeline, so I request the resources for 5 days and 2 hours. It took about 22 hours to run.
+I wasn't sure how long it would take to run all 10 of the samples through the pipeline, so I request the resources for 5 days and 2 hours. It took about 20 hours to run.
 
 Note: I am still in the nlr_tracker environment and I am in my project directory `/lustre/isaac/proj/UTK0318/final_project/analysis/kwood31`.
 
@@ -119,10 +121,26 @@ Using the example on the NLRtracker GitHub, I created a for loop in the bin dire
 ````
 for file in ../input/VITV*.fasta
 do
-../src/NLRtracker/NLRtracker.sh -s "$file" -o "../output/$(basename "$file").output"
+    #### Replace "*" ####
+    #needed to remove "*" because InterProScan will not allow an "*" in the amino acid sequence.
+    #replacing "*" at the end of the line in place with nothing at every place in the file (g=global).
+    sed -i "s/\*$//g" ${file} 
+    
+    #### RUN NLRtracker ####
+    # -c allows me to dictate how many CPUs to use for InterProScan because the default is 2.
+    ../src/NLRtracker/NLRtracker.sh \
+    -c 32 \
+    -s "$file" \
+    -o "../output/$(basename $file).output"
 done
 ````
-Once it was done, it saved all of the output files in the output directory for me to review. 
+Once it was done, it saved all of the output files in the output directory for me to review. I was able to see how many NLRs were found for each sequence by using this for loop.
+````
+for file in ../output/VITV*.output/NLR.lst
+do
+wc -l $file
+done
+````
 
 ### Logging into Jupyter Notebook
 I did use Jupyter notebook during this process, and I used the following method to login each time. To access Jupyter notebook, I logged into Isaac and moved into my working directory `/lustre/isaac/proj/UTK0318/final_project/analysis/kwood31`. I entered this command to start the notebook.
