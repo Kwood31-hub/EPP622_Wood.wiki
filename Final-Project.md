@@ -1,6 +1,6 @@
 ## Annotation of NLR Genes in Grapevines
 
-I completed the computation for the project on Isaac within our labs condo called Telvladi. My files are located in the class directory here `/lustre/isaac/proj/UTK0318/final_project/analysis/kwood31/bin`.
+I completed the computation for the project on Isaac within our labs condo called Telvladi. My files are located in the class directory here `/lustre/isaac/proj/UTK0318/final_project/analysis/kwood31`.
 
 ### Create a New Environment for NLRtracker
 In order to use all of the programs we need for the NLR-Tracker, we need to create an environment for them.
